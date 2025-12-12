@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasil Analisis - Axion</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            /* --- COLOR PALETTE (Sama dengan Index) --- */
+            --palladian: #EEE9DF;
+            --oatmeal: #C9C1B1;
+            --blue-fantastic: #2C3B4D;
+            --burning-flame: #FFB162;
+            --truffle-trouble: #A35139;
+            --abyssal: #1B2632;
+            --bg-dark-base: #05080f; 
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark-base);
+            min-height: 100vh;
+            padding: 30px;
+            color: #fff;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* =========================================
+           BACKGROUND GLOW (Sama dengan Index)
+        ========================================= */
+        .glow-left {
+            position: fixed; top: 50%; left: 0; transform: translate(-50%, -50%);
+            width: 70vw; height: 70vw;
+            background: radial-gradient(circle, rgba(255, 177, 98, 0.4) 0%, rgba(255, 177, 98, 0.05) 50%, transparent 70%);
+            filter: blur(100px); z-index: -1; pointer-events: none;
+        }
+
+        .glow-right {
+            position: fixed; top: 50%; right: 0; transform: translate(40%, -40%);
+            width: 80vw; height: 80vw;
+            background: radial-gradient(circle, rgba(50, 80, 120, 0.5) 0%, rgba(44, 59, 77, 0.1) 50%, transparent 70%);
+            filter: blur(100px); z-index: -1; pointer-events: none;
+        }
+
+        .container-custom {
+            max-width: 1400px;
+            margin: auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* --- HEADER & BACK BUTTON --- */
+        .header-nav {
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+        }
+
+        .btn-back {
+            color: #ccc;
+            text-decoration: none;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.3s;
+            font-size: 1rem;
+        }
+        .btn-back:hover { color: #fff; transform: translateX(-5px); }
+
+        /* --- TOP STATS ROW --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(44, 59, 77, 0.6); /* Blue Fantastic transparan */
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 24px;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Garis indikator warna di kiri card stats */
+        .stat-card::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
+        }
+        .stat-relevansi::before { background: var(--oatmeal); }
+        .stat-wpm::before { background: var(--burning-flame); }
+        .stat-nada::before { background: var(--truffle-trouble); }
+
+        .stat-value { font-size: 2.5rem; font-weight: 800; line-height: 1.2; margin-bottom: 5px; }
+        .stat-label { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--burning-flame); }
+
+        /* --- MAIN LAYOUT (LEFT SIDEBAR & RIGHT CONTENT) --- */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 380px 1fr; /* Kiri Fixed, Kanan Flexible */
+            gap: 25px;
+            align-items: start;
+        }
+
+        /* KOLOM KIRI (Feedback & Transkrip) */
+        .left-col {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #eee;
+        }
+
+        /* Feedback Card Style (Light Cream) */
+        .feedback-card {
+            background: var(--palladian);
+            color: var(--abyssal);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 5px solid var(--truffle-trouble);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        
+        .feedback-icon {
+            color: var(--truffle-trouble);
+            font-size: 1.2rem;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        .transcript-box {
+            background: rgba(238, 233, 223, 0.9);
+            color: #333;
+            border-radius: 16px;
+            padding: 20px;
+            font-style: italic;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        /* KOLOM KANAN (Payload - Dark & Wide) */
+        .right-col {
+            background: rgba(27, 38, 50, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            min-height: 600px; /* Tinggi minimum agar memanjang ke bawah */
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Code Block Style */
+        .payload-container {
+            background: #0d1117; /* Very Dark */
+            border-radius: 16px;
+            padding: 25px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            color: #a5d6ff;
+            overflow: auto;
+            flex-grow: 1; /* Mengisi sisa ruang tinggi */
+            border: 1px solid #30363d;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        /* Syntax Highlighting Simples */
+        .key { color: #79c0ff; }
+        .string { color: #a5d6ff; }
+        .number { color: #d2a8ff; }
+        .boolean { color: #ff7b72; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.4); }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .main-grid { grid-template-columns: 1fr; }
+            .right-col { min-height: 400px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glow-left"></div>
+    <div class="glow-right"></div>
+
+    <div class="container-custom">
+        
+        <div class="header-nav">
+            <a href="/" class="btn-back">
+                <i class="fa-solid fa-arrow-left"></i> Kembali ke Dashboard
+            </a>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card stat-relevansi">
+                <div class="stat-value">{{ hasil.verbal_score }}</div>
+                <div class="stat-label">RELEVANSI JAWABAN</div>
+            </div>
+            <div class="stat-card stat-wpm">
+                <div class="stat-value">{{ hasil.wpm }}</div>
+                <div class="stat-label">KECEPATAN BICARA</div>
+            </div>
+            <div class="stat-card stat-nada">
+                <div class="stat-value" style="font-size: 2rem; margin-top: 5px;">{{ hasil.sentiment_label }}</div>
+                <div class="stat-label">NADA BICARA</div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            
+            <div class="left-col">
+                <div>
+                    <div class="section-title"><i class="fa-solid fa-comments"></i> FEEDBACK AI</div>
+                    
+                    {% if hasil.suggestions %}
+                        {% for saran in hasil.suggestions %}
+                        <div class="feedback-card">
+                            <i class="fa-solid fa-circle-exclamation feedback-icon"></i>
+                            <strong>Poin {{ loop.index }}:</strong><br>
+                            {{ saran }}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="feedback-card" style="border-left-color: #22c55e;">
+                            <i class="fa-solid fa-circle-check feedback-icon" style="color: #22c55e;"></i>
+                            <strong>Sempurna!</strong><br>
+                            Jawaban Anda sudah sangat baik dan relevan.
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <div class="section-title"><i class="fa-solid fa-align-left"></i> Transkrip</div>
+                    <div class="transcript-box">
+                        <strong style="display:block; margin-bottom:10px; color:#000;">Soal: {{ q_text }}</strong>
+                        "{{ hasil.full_text }}"
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-col">
+                <div class="section-title"><i class="fa-solid fa-gear"></i> System Payload</div>
+                <div class="payload-container">
+<pre id="jsonPayload">{{ payload }}</pre>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const pre = document.getElementById('jsonPayload');
+            try {
+                // Parsing string JSON dari python (pastikan payload valid JSON string)
+                // Note: Flask biasanya mengirim string JSON yang sudah valid, tapi kutip tunggal python (') perlu diganti kutip ganda (") jika formatnya dict string
+                let rawData = pre.innerText;
+                
+                // Usaha sederhana untuk membuat "pretty print" jika rawData adalah string JSON valid
+                // Jika payload dari flask dikirim sebagai dictionary python (menggunakan ' sebagai quote), 
+                // ini mungkin tidak valid JSON. Idealnya di Python gunakan json.dumps() sebelum dikirim.
+                // Kode di bawah hanya formatting dasar.
+                
+                // Format sederhana untuk indentasi
+                // (Browser modern sudah menampilkan JSON rapi jika di-pass dengan benar, 
+                // tapi kita asumsikan teks mentah).
+                
+                // Highlight syntax sederhana
+                let formatted = rawData.replace(/'/g, '"'); // Ganti single quote python jadi double quote JSON
+                try {
+                    const jsonObj = JSON.parse(formatted);
+                    formatted = JSON.stringify(jsonObj, null, 4);
+                } catch(e) {
+                    // Jika gagal parse, gunakan text asli
+                }
+
+                // Regex untuk coloring
+                formatted = formatted.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+                    let cls = 'number';
+                    if (/^"/.test(match)) {
+                        if (/:$/.test(match)) {
+                            cls = 'key';
+                        } else {
+                            cls = 'string';
+                        }
+                    } else if (/true|false/.test(match)) {
+                        cls = 'boolean';
+                    } else if (/null/.test(match)) {
+                        cls = 'null';
+                    }
+                    return '<span class="' + cls + '">' + match + '</span>';
+                });
+
+                pre.innerHTML = formatted;
+            } catch (e) {
+                console.log("JSON highlighting error", e);
+            }
+        });
+    </script>
+</body>
+</html>

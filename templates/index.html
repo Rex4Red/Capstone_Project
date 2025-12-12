@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Axion - AI Interview Assessor</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            /* --- COLOR PALETTE --- */
+            --palladian: #EEE9DF;       /* Cream Background (Left) */
+            --oatmeal: #C9C1B1;         /* Border */
+            --blue-fantastic: #2C3B4D;  /* Card Kanan */
+            --burning-flame: #FFB162;   /* Aksen Oranye */
+            --truffle-trouble: #A35139; /* Tombol Utama */
+            --abyssal: #1B2632;         /* Dark Background */
+            
+            /* Background Base Gelap (Deep Navy) */
+            --bg-dark-base: #05080f; 
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark-base);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* =========================================
+           BOLD AMBIENT LIGHT (REVISED)
+           Warnanya dibuat lebih pekat (opacity tinggi)
+        ========================================= */
+        
+        /* Cahaya Oranye (Kiri) - Lebih Bold */
+        .glow-left {
+            position: fixed;
+            top: 50%;
+            left: 0;
+            transform: translate(-50%, -50%);
+            width: 70vw;  /* Ukuran Sangat Besar */
+            height: 70vw;
+            /* Opacity dinaikkan ke 0.6 agar warnanya kuat */
+            background: radial-gradient(circle, rgba(255, 177, 98, 0.6) 0%, rgba(255, 177, 98, 0.1) 50%, transparent 70%);
+            filter: blur(100px); /* Blur halus tapi warna tetap padat */
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Cahaya Biru (Kanan) - Lebih Bold */
+        .glow-right {
+            position: fixed;
+            top: 50%;
+            right: 0;
+            transform: translate(40%, -40%);
+            width: 80vw;
+            height: 80vw;
+            /* Menggunakan warna biru yang sedikit lebih terang agar terlihat di background gelap */
+            background: radial-gradient(circle, rgba(50, 80, 120, 0.7) 0%, rgba(44, 59, 77, 0.2) 50%, transparent 70%);
+            filter: blur(100px);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Noise Overlay (Optional: Memberi tekstur supaya tidak flat) */
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            width: 100%; height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* =========================================
+           MAIN CARD UI
+        ========================================= */
+        .main-card {
+            display: flex;
+            width: 100%;
+            max-width: 1200px; 
+            min-height: 700px;
+            
+            background: var(--palladian);
+            border-radius: 32px;
+            overflow: hidden;
+            
+            /* Shadow sangat tebal untuk memisahkan kartu dari background yang menyala */
+            box-shadow: 0 40px 80px -10px rgba(0, 0, 0, 0.8);
+            position: relative;
+            z-index: 10;
+        }
+
+        /* --- PANEL KIRI (FORM - KREM) --- */
+        .left-panel {
+            flex: 1.1;
+            padding: 70px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background-color: var(--palladian);
+            color: var(--abyssal);
+        }
+
+        /* Badge Brand */
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(163, 81, 57, 0.12);
+            color: var(--truffle-trouble);
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            width: fit-content;
+        }
+
+        h1 {
+            font-weight: 800;
+            font-size: 2.8rem;
+            color: var(--abyssal);
+            margin-bottom: 15px;
+            letter-spacing: -1px;
+            line-height: 1.1;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.05rem;
+            line-height: 1.6;
+            margin-bottom: 45px;
+            max-width: 95%;
+        }
+
+        /* Form Labels */
+        .label-heading {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #999;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        /* Custom Select Input */
+        .custom-select-container {
+            background: #fff;
+            border: 2px solid transparent; 
+            border-radius: 16px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.03);
+            transition: 0.2s;
+        }
+
+        .custom-select-container:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.05);
+        }
+
+        .custom-select-container:focus-within {
+            border-color: var(--truffle-trouble);
+        }
+
+        .check-icon-box {
+            width: 40px;
+            height: 40px;
+            background: #E6F9EE;
+            color: #22C55E;       
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .form-select-clean {
+            border: none;
+            width: 100%;
+            background: transparent;
+            font-weight: 700;
+            color: var(--abyssal);
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 5px 0;
+        }
+        .form-select-clean:focus { outline: none; }
+
+        /* Upload Area */
+        .upload-area {
+            background: #FAF9F6;
+            border: 2px dashed #DCCDB8; 
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-area:hover {
+            border-color: var(--truffle-trouble);
+            background: #FFFBF5;
+        }
+
+        .upload-icon-img {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--blue-fantastic); 
+        }
+
+        .btn-main {
+            background-color: var(--truffle-trouble);
+            color: white;
+            border: none;
+            padding: 22px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            width: 100%;
+            margin-top: 30px;
+            transition: all 0.2s;
+            box-shadow: 0 15px 30px -10px rgba(163, 81, 57, 0.4);
+            cursor: pointer;
+        }
+
+        .btn-main:hover {
+            background-color: #944630;
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px -10px rgba(163, 81, 57, 0.5);
+        }
+
+        /* --- PANEL KANAN (INFO - GELAP) --- */
+        .right-panel {
+            flex: 0.9;
+            background-color: var(--abyssal);
+            padding: 70px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        .right-panel h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 50px;
+            line-height: 1.2;
+        }
+
+        .feature-box {
+            background: rgba(44, 59, 77, 0.4); 
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: transform 0.2s;
+        }
+
+        .feature-box:hover {
+            background: rgba(44, 59, 77, 0.7);
+            transform: translateX(8px);
+        }
+
+        .box-header { display: flex; align-items: center; margin-bottom: 8px; }
+        .box-icon { margin-right: 12px; font-size: 1.3rem; }
+        .box-title { font-weight: 700; font-size: 1.1rem; margin: 0; }
+        .box-desc { font-size: 0.9rem; color: #A0AEC0; margin-left: 35px; line-height: 1.5; }
+
+        .ic-1 { color: #4ADE80; }
+        .ic-2 { color: var(--burning-flame); }
+        .ic-3 { color: #FACC15; }
+
+        /* Loading Overlay */
+        #loadingOverlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(238, 233, 223, 0.96);
+            display: none; flex-direction: column;
+            align-items: center; justify-content: center; z-index: 99;
+            border-radius: 32px;
+        }
+
+        /* Responsiveness */
+        @media (max-width: 992px) {
+            .main-card { flex-direction: column; border-radius: 0; height: auto; }
+            .left-panel, .right-panel { padding: 40px 25px; }
+            body { padding: 0; background: var(--palladian); }
+            /* Hide heavy gradients on mobile */
+            .glow-left, .glow-right { opacity: 0.3; } 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glow-left"></div>
+    <div class="glow-right"></div>
+    <div class="noise-overlay"></div>
+
+    <div class="main-card">
+        
+        <div class="left-panel">
+            
+            <div id="loadingOverlay">
+                <div class="spinner-border" style="width: 3rem; height: 3rem; color: var(--truffle-trouble);" role="status"></div>
+                <h4 class="mt-4 fw-bold" style="color: var(--abyssal);">Sedang Menganalisis...</h4>
+                <p class="text-muted">Mohon tunggu sebentar.</p>
+            </div>
+
+            <div class="brand-badge">
+                <i class="fa-solid fa-circle me-2" style="font-size: 6px;"></i> Axion System
+            </div>
+
+            <h1>Analisis Interview</h1>
+            <p class="subtitle">Unggah rekaman wawancara kandidat. AI kami akan menganalisis konten, intonasi, dan kesesuaian jawaban secara otomatis.</p>
+
+            <form action="/analyze" method="post" enctype="multipart/form-data" id="mainForm">
+                
+                <label class="label-heading">KONTEKS PERTANYAAN</label>
+                <div class="custom-select-container">
+                    <div class="check-icon-box">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <select class="form-select-clean" name="question_id" id="questionSelect" onchange="toggleCustom()">
+                        {% for id, data in questions.items() %}
+                            <option value="{{ id }}">Soal {{ id }}: {{ data.q[:40] }}...</option>
+                        {% endfor %}
+                        <option value="custom">➕ Buat Soal Sendiri (Custom)</option>
+                    </select>
+                </div>
+
+                <div id="customInput" class="mb-4" style="display:none; animation: fadeIn 0.3s;">
+                    <input type="text" class="form-control mb-2" name="custom_question" placeholder="Ketik pertanyaan..." style="padding: 12px; border-radius: 12px; border: 1px solid #ddd;">
+                    <textarea class="form-control" name="custom_key" rows="2" placeholder="Jawaban ideal..." style="padding: 12px; border-radius: 12px; border: 1px solid #ddd;"></textarea>
+                </div>
+
+                <label class="label-heading">FILE REKAMAN</label>
+                <div class="upload-area" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                    <input type="file" name="file" id="fileInput" accept=".mp3,.wav,.m4a" hidden required onchange="handleFile(this)">
+                    
+                    <div id="emptyState">
+                        <i class="fa-solid fa-cloud-arrow-down upload-icon-img"></i>
+                        <h6 class="fw-bold text-dark mb-1">Klik atau Drag file ke sini</h6>
+                        <small style="color: #999;">MP3, WAV, M4A (Max 200MB)</small>
+                    </div>
+
+                    <div id="fileState" style="display: none;">
+                        <i class="fa-solid fa-file-audio upload-icon-img"></i>
+                        <h6 class="fw-bold text-dark mb-1" id="fileNameDisplay">audio.mp3</h6>
+                        <small style="color: var(--truffle-trouble); font-weight: 700;">Ganti File</small>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-main">
+                    Mulai Analisis <i class="fa-solid fa-arrow-right ms-2"></i>
+                </button>
+
+            </form>
+        </div>
+
+        <div class="right-panel">
+            <h2>Bagaimana Axion<br>Bekerja?</h2>
+
+            <div class="feature-box">
+                <div class="box-header">
+                    <i class="fa-solid fa-ear-listen box-icon ic-1"></i>
+                    <h5 class="box-title">Whisper Recognition</h5>
+                </div>
+                <p class="box-desc">Mengubah suara menjadi teks dengan akurasi tinggi, mendukung Bahasa Indonesia & Inggris.</p>
+            </div>
+
+            <div class="feature-box">
+                <div class="box-header">
+                    <i class="fa-solid fa-bolt box-icon ic-2"></i>
+                    <h5 class="box-title">Semantic Processing</h5>
+                </div>
+                <p class="box-desc">Memahami makna kontekstual jawaban kandidat, bukan sekadar mencocokkan kata kunci.</p>
+            </div>
+
+            <div class="feature-box">
+                <div class="box-header">
+                    <i class="fa-solid fa-wave-square box-icon ic-3"></i>
+                    <h5 class="box-title">Tonal Analysis</h5>
+                </div>
+                <p class="box-desc">Mendeteksi tingkat kepercayaan diri dan keraguan dalam pola suara kandidat.</p>
+            </div>
+
+            <div style="margin-top: 50px; font-size: 0.8rem; color: #556; text-align: center;">
+                &copy; 2025 Axion Assessment System.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function handleFile(input) {
+            if(input.files && input.files[0]) {
+                document.getElementById('emptyState').style.display = 'none';
+                document.getElementById('fileState').style.display = 'block';
+                document.getElementById('fileNameDisplay').textContent = input.files[0].name;
+            }
+        }
+
+        const dropZone = document.getElementById('dropZone');
+        
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                dropZone.style.background = '#FFF0EB';
+                dropZone.style.borderColor = 'var(--truffle-trouble)';
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                dropZone.style.background = '#FAF9F6';
+                dropZone.style.borderColor = '#DCCDB8';
+            }, false);
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            const files = e.dataTransfer.files;
+            if(files.length) {
+                document.getElementById('fileInput').files = files;
+                handleFile(document.getElementById('fileInput'));
+            }
+        });
+
+        function toggleCustom() {
+            const select = document.getElementById('questionSelect');
+            const customInput = document.getElementById('customInput');
+            customInput.style.display = (select.value === 'custom') ? 'block' : 'none';
+        }
+
+        document.getElementById('mainForm').addEventListener('submit', () => {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        });
+    </script>
+</body>
+</html>

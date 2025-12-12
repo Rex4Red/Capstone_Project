@@ -1,0 +1,18 @@
+# Abaikan virtual environment
+venv/
+venv_flask/
+env/
+
+# Abaikan file cache python
+__pycache__/
+*.pyc
+
+# Abaikan file sistem/IDE
+.DS_Store
+.vscode/
+
+# Abaikan file upload audio (supaya repo tidak berat)
+uploads/
+*.mp3
+*.wav
+*.m4a
